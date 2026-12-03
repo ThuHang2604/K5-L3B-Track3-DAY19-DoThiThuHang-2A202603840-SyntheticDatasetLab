@@ -121,17 +121,18 @@ Bị ngắt giữa chừng thì chạy lại đúng lệnh cũ: lượt đã có
 Những mẫu loại khỏi dataset chính vì verifier từ chối:
 
 - **L2-s0 #0** (STUDENT_CONFLICT): M4 và M7 có chung SV nhưng cùng ca S3
-- **L2-s1 #1** (ROOM_CLASH): M1 và M6 cùng phòng P1 ca S2
+- **L2-s1 #1** (ROOM_CLASH): M1 và M6 cùng phòng P1 ca S2  
 - **L2-s2 #2** (CAPACITY): M3 có 57 SV > phòng P1 chứa 40
 
-Pass rate chính là **22.5%** (27/120 lượt PASS). Trong 30 task: 0 toàn PASS, 12 toàn FAIL, 18 có cả PASS lẫn FAIL (23 cặp PASS/FAIL cho DPO). Lý do FAIL chủ yếu là xung đột sinh viên (73 lượt), bắn cạnh phòng (26 lượt), ca bận (14 lượt), sức chứa (6 lượt).
+Pass rate chính là **22.5%** (27/120 lượt PASS). Trong 30 task: 0 toàn PASS, 12 toàn FAIL, 18 có cả PASS lẫn FAIL (23 cặp PASS/FAIL cho DPO). Công thức dự kiến tỷ lệ task mixed: 1 − *p*^*k* − (1−*p*)^*k* = 1 − 0.225^4 − 0.775^4 ≈ 0.6367 → ~19 task; thực tế 18 task mixed (sát dự báo). Lý do FAIL chủ yếu là xung đột sinh viên (73 lượt), xung đột phòng (26 lượt), ca bận (14 lượt), sức chứa (6 lượt). Mẫu L2-s26 #2 bị loại vì PARSE_MULTI_ANSWER (2 khối JSON), nhưng kiểm lại: cả 2 lịch đều hợp lệ, nên đây là ca verifier nghiêm quá (giới hạn ở mục "Giới hạn"). Pilot test (20 lượt) cho pass_rate 40%, main run cho 22.5%: sai khác 17.5% thể hiện phương sai cao khi mẫu nhỏ.
 
 ## Giới hạn
 
 - Chỉ một họ task (xếp lịch), tiếng Việt, cỡ nhỏ (≤9 môn), sinh từ một bộ tham số cố định: không phủ ràng buộc mềm (ưu tiên, giãn cách ngày thi), không có task vô nghiệm, nên model không học được cách nói "không xếp được".
 - Verifier và solver do cùng một người viết theo cùng cách hiểu đề. Vét cạn chứng minh hai bên khớp nhau, chứ không chứng minh cách hiểu đề đúng.
 - Verifier chỉ chấm **lịch cuối cùng**, không chấm phần suy luận: một mẫu PASS có thể có lập luận sai mà vẫn ra lịch đúng.
+- Verifier chặt về định dạng (1 khối JSON duy nhất): 1 mẫu (L2-s26 #2) bị loại vì PARSE_MULTI_ANSWER (model đưa 2 đáp án), nhưng cả 2 lịch đều lợi lệ theo verifier, nên có thể mẫu này bị loại oan.
 - Lọc trùng chỉ so lịch giống hệt trong cùng task; chưa đo độ đa dạng giữa các câu trả lời.
-- Số liệu Gemini phụ thuộc phiên bản model, temperature (mặc định 1.0) và thời điểm gọi; cấu hình chạy được lưu trong `config.json` của từng thư mục.
+- Số liệu Gemini phụ thuộc phiên bản model, temperature 1.0 (cố định) và thời điểm gọi; cấu hình lưu trong `config.json` của từng thư mục. Run date: 2026-12-03.
 
 *Dùng AI coding assistant (Claude) để viết code và README; mọi số trong README do script sinh ra và kiểm được bằng các lệnh ở trên.*

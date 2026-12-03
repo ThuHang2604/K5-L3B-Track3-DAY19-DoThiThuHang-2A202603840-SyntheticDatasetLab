@@ -42,12 +42,14 @@ Cả hai phần (làm một mình): environment + verifier (`schedule_env/`), re
 - Task: xếp mỗi môn vào một ca và một phòng; task sinh theo seed, chỉ phát task solver tham chiếu giải được và thuật toán tham lam không giải được.
 - Verifier v1 kiểm: đúng một khối JSON chứa `lich`, không khóa trùng, đủ đúng tập môn, mã ca/phòng tồn tại và là chuỗi, sức chứa, trùng phòng, xung đột sinh viên, ca bận, thứ tự sớm hơn hẳn.
 - Ca đã thử lừa: 22 ca. Verifier v0 bị lừa 11 ca (bịa ca S9/S10, lịch rỗng, khóa trùng, `{"passed": true}`...). Vá trong v1, v1 đúng 22/22; vét cạn 77.760 cách xếp ở 10 task level 1 khớp solver 10/10.
-- Dataset: pipeline đã chạy với baseline không phải LLM (120 lượt, 77 PASS, giữ 29 sau khi bỏ trùng) và Gemini (120 lượt, 27 PASS, 93 FAIL, 3 trùng lịch, giữ 24). Lượt sinh bằng Gemini chạy bằng `GEMINI_API_KEY` trên máy cá nhân.
+- Dataset: pipeline đã chạy với baseline không phải LLM (120 lượt, 77 PASS, giữ 29 sau khi bỏ trùng) và Gemini (120 lượt sinh, 27 PASS, 93 FAIL, 3 loại trùng lịch, 24 giữ, 0 lỗi API, 23 cặp DPO). Lượt sinh bằng Gemini level 2 chạy bằng `GEMINI_API_KEY` trên máy cá nhân, temperature 1.0, model gemini-3.1-flash-lite, ngày 2026-12-03.
 - Dùng AI coding assistant (Claude) để viết code và README.
 
 ### Bằng chứng
 
-- `python redteam.py` → `results/redteam.md` (bảng v0/v1, vét cạn)
+- `python redteam.py` → `results/redteam.md` (bảng v0/v1, vét cạn 10/10 trùng)
 - `python -m pytest -q tests` → 5 passed
-- `python stats.py data/smoke-noisy-l2` → tính lại 120 / 77 PASS / 43 FAIL / 48 trùng / 29 giữ từ `runs.jsonl`
-- Dataset Gemini: `python generate.py --backend gemini --level 2 --n-tasks 30 --k 4 --out data/gemini-l2` → 120 / 27 PASS / 93 FAIL / 24 giữ từ `runs.jsonl` và `kept.jsonl`
+- `python stats.py data/smoke-noisy-l2` → 120 / 77 PASS / 43 FAIL / 48 trùng / 29 giữ từ runs.jsonl
+- Commit `1655724`: environment, verifier v0 bị lừa 11/22, v1 đúng 22/22, red team
+- Dataset Gemini: `python generate.py --backend gemini --model gemini-3.1-flash-lite --level 2 --n-tasks 30 --k 4 --out data/gemini-l2` rồi `python stats.py data/gemini-l2 --readme README.md` → 120 / 27 PASS / 93 FAIL / 3 trùng / 24 giữ / 0 lỗi API / 23 cặp DPO
+- Commit `98a48ce`: sinh dataset Gemini và thống kê
