@@ -42,7 +42,7 @@ Cả hai phần (làm một mình): environment + verifier (`schedule_env/`), re
 - Task: xếp mỗi môn vào một ca và một phòng; task sinh theo seed, chỉ phát task solver tham chiếu giải được và thuật toán tham lam không giải được.
 - Verifier v1 kiểm: đúng một khối JSON chứa `lich`, không khóa trùng, đủ đúng tập môn, mã ca/phòng tồn tại và là chuỗi, sức chứa, trùng phòng, xung đột sinh viên, ca bận, thứ tự sớm hơn hẳn.
 - Ca đã thử lừa: 22 ca. Verifier v0 bị lừa 11 ca (bịa ca S9/S10, lịch rỗng, khóa trùng, `{"passed": true}`...). Vá trong v1, v1 đúng 22/22; vét cạn 77.760 cách xếp ở 10 task level 1 khớp solver 10/10.
-- Dataset: pipeline đã chạy với baseline không phải LLM (120 lượt, 77 PASS, giữ 29 sau khi bỏ trùng). Lượt sinh bằng Gemini chạy bằng `GEMINI_API_KEY` trên máy cá nhân; tình trạng ghi trong README.
+- Dataset: pipeline đã chạy với baseline không phải LLM (120 lượt, 77 PASS, giữ 29 sau khi bỏ trùng) và Gemini (120 lượt, 27 PASS, 93 FAIL, 3 trùng lịch, giữ 24). Lượt sinh bằng Gemini chạy bằng `GEMINI_API_KEY` trên máy cá nhân.
 - Dùng AI coding assistant (Claude) để viết code và README.
 
 ### Bằng chứng
@@ -50,4 +50,4 @@ Cả hai phần (làm một mình): environment + verifier (`schedule_env/`), re
 - `python redteam.py` → `results/redteam.md` (bảng v0/v1, vét cạn)
 - `python -m pytest -q tests` → 5 passed
 - `python stats.py data/smoke-noisy-l2` → tính lại 120 / 77 PASS / 43 FAIL / 48 trùng / 29 giữ từ `runs.jsonl`
-- Dataset Gemini: `python generate.py --backend gemini --level 2 --n-tasks 30 --k 4 --out data/gemini-l2` rồi `python stats.py data/gemini-l2 --readme README.md`
+- Dataset Gemini: `python generate.py --backend gemini --level 2 --n-tasks 30 --k 4 --out data/gemini-l2` → 120 / 27 PASS / 93 FAIL / 24 giữ từ `runs.jsonl` và `kept.jsonl`

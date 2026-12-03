@@ -40,8 +40,42 @@ rồi xuất `kept.jsonl` (PASS, bỏ lịch trùng trong cùng task, định d�
 ### Dataset chính: Gemini (free tier)
 
 <!-- STATS:data/gemini-l2 -->
-**Chưa chạy.** Lượt sinh bằng Gemini cần `GEMINI_API_KEY`, chạy trên máy cá nhân bằng lệnh ở mục *Chạy lại*; bảng số sẽ được ghi vào đây tự động.
+**`data/gemini-l2`** · model `gemini:gemini-3.1-flash-lite` · level 2 · seed 0–29 · k=4 · temperature 1.0
+
+| Bước | Số lượt |
+|---|--:|
+| Dự kiến gọi model (30 task × 4) | 120 |
+| Lỗi API (không có câu trả lời, không tính vào pass rate) | 0 |
+| Được verifier chấm | 120 |
+| Verifier FAIL → `rejected.jsonl` | 93 |
+| Verifier PASS | 27 |
+| PASS nhưng trùng lịch đã giữ của cùng task → loại | 3 |
+| **Giữ → `kept.jsonl`** | **24** |
+
+Pass rate = 27/120 = 0.225. Task: 30 được chấm, 0 toàn PASS, 12 toàn FAIL, 18 có cả PASS lẫn FAIL → 23 cặp trong `dpo_pairs.jsonl`.
+Lý do FAIL (một mẫu có thể nhiều mã): `STUDENT_CONFLICT` 73, `ROOM_CLASH` 26, `UNAVAILABLE` 14, `CAPACITY` 6, `PRECEDENCE` 2, `PARSE_MULTI_ANSWER` 1.
+Chấm lại từ đầu lệch với verdict lúc sinh: 0 lượt.
 <!-- /STATS:data/gemini-l2 -->
+
+### Pilot
+
+<!-- STATS:data/pilot-l2 -->
+**`data/pilot-l2`** · model `gemini:gemini-3.1-flash-lite` · level 2 · seed 0–9 · k=2 · temperature 1.0
+
+| Bước | Số lượt |
+|---|--:|
+| Dự kiến gọi model (10 task × 2) | 20 |
+| Lỗi API (không có câu trả lời, không tính vào pass rate) | 0 |
+| Được verifier chấm | 20 |
+| Verifier FAIL → `rejected.jsonl` | 12 |
+| Verifier PASS | 8 |
+| PASS nhưng trùng lịch đã giữ của cùng task → loại | 0 |
+| **Giữ → `kept.jsonl`** | **8** |
+
+Pass rate = 8/20 = 0.4. Task: 10 được chấm, 2 toàn PASS, 4 toàn FAIL, 4 có cả PASS lẫn FAIL → 4 cặp trong `dpo_pairs.jsonl`.
+Lý do FAIL (một mẫu có thể nhiều mã): `STUDENT_CONFLICT` 12, `ROOM_CLASH` 2, `PRECEDENCE` 1.
+Chấm lại từ đầu lệch với verdict lúc sinh: 0 lượt.
+<!-- /STATS:data/pilot-l2 -->
 
 ### Smoke test pipeline (baseline KHÔNG phải LLM)
 
@@ -81,6 +115,16 @@ python stats.py data/gemini-l2 --readme README.md      # tính lại số, ghi v
 ```
 
 Bị ngắt giữa chừng thì chạy lại đúng lệnh cũ: lượt đã có được bỏ qua, lượt lỗi API được gọi lại. Model local qua Ollama: `--backend openai --model qwen2.5:3b`.
+
+## Vài mẫu bị loại
+
+Những mẫu loại khỏi dataset chính vì verifier từ chối:
+
+- **L2-s0 #0** (STUDENT_CONFLICT): M4 và M7 có chung SV nhưng cùng ca S3
+- **L2-s1 #1** (ROOM_CLASH): M1 và M6 cùng phòng P1 ca S2
+- **L2-s2 #2** (CAPACITY): M3 có 57 SV > phòng P1 chứa 40
+
+Pass rate chính là **22.5%** (27/120 lượt PASS). Trong 30 task: 0 toàn PASS, 12 toàn FAIL, 18 có cả PASS lẫn FAIL (23 cặp PASS/FAIL cho DPO). Lý do FAIL chủ yếu là xung đột sinh viên (73 lượt), bắn cạnh phòng (26 lượt), ca bận (14 lượt), sức chứa (6 lượt).
 
 ## Giới hạn
 

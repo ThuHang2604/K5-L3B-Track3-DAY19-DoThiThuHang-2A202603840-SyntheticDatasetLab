@@ -1,0 +1,52 @@
+{
+  "config": {
+    "backend": "gemini",
+    "model": "gemini-3.1-flash-lite",
+    "base_url": "http://localhost:11434/v1",
+    "level": 2,
+    "start_seed": 0,
+    "n_tasks": 10,
+    "k": 2,
+    "temperature": 1.0,
+    "rpm": 10,
+    "out": "data/pilot-l2",
+    "model_name": "gemini:gemini-3.1-flash-lite"
+  },
+  "funnel": {
+    "planned_calls": 20,
+    "lines_in_runs_jsonl": 20,
+    "unique_task_attempts": 20,
+    "api_error_final": 0,
+    "graded_by_verifier": 20,
+    "verifier_pass": 8,
+    "verifier_fail": 12,
+    "removed_duplicate": 0,
+    "kept": 8,
+    "stored_vs_regraded_mismatch": 0
+  },
+  "pass_rate": 0.4,
+  "tasks": {
+    "graded": 10,
+    "all_pass": 2,
+    "all_fail": 4,
+    "mixed": 4
+  },
+  "reject_reason_counts": {
+    "STUDENT_CONFLICT": 12,
+    "ROOM_CLASH": 2,
+    "PRECEDENCE": 1
+  },
+  "dpo_pairs": 4,
+  "per_task_pass": {
+    "L2-s0": "0/2",
+    "L2-s1": "1/2",
+    "L2-s2": "0/2",
+    "L2-s3": "2/2",
+    "L2-s4": "1/2",
+    "L2-s5": "0/2",
+    "L2-s6": "0/2",
+    "L2-s7": "1/2",
+    "L2-s8": "1/2",
+    "L2-s9": "2/2"
+  }
+}
