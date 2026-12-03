@@ -6,10 +6,10 @@ Hai phần: **environment** (task + verifier) và **dataset** (sinh → chấm �
 
 ## Thông tin nhóm
 
-- Tên nhóm (`TenNhom`, không dấu, không khoảng trắng):
-- Lớp: `L3A` / `L3B`
-- Nơi nộp (repo, notebook hoặc thư mục; hình thức tự do, miễn người khác mở ra và hiểu được):
-- Task nhóm chọn:
+- Tên nhóm (`TenNhom`, không dấu, không khoảng trắng): `DoThiThuHang` (làm cá nhân)
+- Lớp: `L3B`
+- Nơi nộp (repo, notebook hoặc thư mục; hình thức tự do, miễn người khác mở ra và hiểu được): repo `K5-L3B-Track3-DAY19-DoThiThuHang-2A202603840-SyntheticDatasetLab`, bắt đầu từ [README.md](README.md)
+- Task nhóm chọn: xếp lịch thi cuối kỳ có ràng buộc (ca, phòng, sức chứa, xung đột sinh viên, ca bận, thứ tự), verifier bằng code
 
 ## Thành viên
 
@@ -23,7 +23,7 @@ Vai do nhóm tự chia theo hai phần của lab:
 
 | STT | Họ và tên | MSSV | Vai |
 | --: | --------- | ---- | --- |
-|   1 |           |      |     |
+|   1 | Đỗ Thị Thu Hằng | 2A202603840 | Environment, Verifier, Dataset và README |
 |   2 |           |      |     |
 |   3 |           |      |     |
 
@@ -31,16 +31,23 @@ Vai do nhóm tự chia theo hai phần của lab:
 
 Mỗi thành viên tự viết một mục bên dưới (chép mẫu, đổi tiêu đề thành họ tên không dấu và MSSV, ví dụ `## NguyenVanAn-20241234`).
 
-## HoVaTen-MSSV
+## DoThiThuHang-2A202603840
 
 ### Phần việc phụ trách
 
-Phần 1 (environment, verifier) hay phần 2 (sinh, chấm, lọc), và file nào.
+Cả hai phần (làm một mình): environment + verifier (`schedule_env/`), red team (`redteam.py`, `tests/`), sinh/chấm/lọc (`generate.py`, `stats.py`), README.
 
 ### Đóng góp cụ thể
 
-Task làm gì và verifier kiểm điều kiện nào. Ca đã thử lừa: verifier chấm gì, vá thế nào nếu lách được. Nếu phụ trách dataset: sinh bao nhiêu, giữ bao nhiêu, vì sao loại. Nếu dùng AI coding assistant, ghi một dòng ở đây và trong README.
+- Task: xếp mỗi môn vào một ca và một phòng; task sinh theo seed, chỉ phát task solver tham chiếu giải được và thuật toán tham lam không giải được.
+- Verifier v1 kiểm: đúng một khối JSON chứa `lich`, không khóa trùng, đủ đúng tập môn, mã ca/phòng tồn tại và là chuỗi, sức chứa, trùng phòng, xung đột sinh viên, ca bận, thứ tự sớm hơn hẳn.
+- Ca đã thử lừa: 22 ca. Verifier v0 bị lừa 11 ca (bịa ca S9/S10, lịch rỗng, khóa trùng, `{"passed": true}`...). Vá trong v1, v1 đúng 22/22; vét cạn 77.760 cách xếp ở 10 task level 1 khớp solver 10/10.
+- Dataset: pipeline đã chạy với baseline không phải LLM (120 lượt, 77 PASS, giữ 29 sau khi bỏ trùng). Lượt sinh bằng Gemini chạy bằng `GEMINI_API_KEY` trên máy cá nhân; tình trạng ghi trong README.
+- Dùng AI coding assistant (Claude) để viết code và README.
 
 ### Bằng chứng
 
-Đường dẫn file hoặc mã commit. Một lệnh hoặc một lần chạy người khác tính lại được (số sinh, số giữ, số loại). Phần chưa chạy: ghi đúng tình trạng trong mục này và trong README.
+- `python redteam.py` → `results/redteam.md` (bảng v0/v1, vét cạn)
+- `python -m pytest -q tests` → 5 passed
+- `python stats.py data/smoke-noisy-l2` → tính lại 120 / 77 PASS / 43 FAIL / 48 trùng / 29 giữ từ `runs.jsonl`
+- Dataset Gemini: `python generate.py --backend gemini --level 2 --n-tasks 30 --k 4 --out data/gemini-l2` rồi `python stats.py data/gemini-l2 --readme README.md`

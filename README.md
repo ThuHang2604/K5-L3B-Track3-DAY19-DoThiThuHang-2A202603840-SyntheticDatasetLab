@@ -1,36 +1,93 @@
-# LAB 19 · Dataset từ environment của bạn
+# LAB 19 · Dataset xếp lịch thi có verifier
 
-**Dựng một environment nhỏ có verifier, rồi dùng nó để sinh và lọc một dataset của riêng bạn.**
+Đỗ Thị Thu Hằng · 2A202603840 · L3B · làm cá nhân. Đề gốc: [docs/DE_BAI.md](docs/DE_BAI.md), cách chấm: [RUBRIC.md](RUBRIC.md).
 
-Đề tài, công cụ, model, ngôn ngữ, cách làm: bạn chọn. Không có starter pack, không có bước bắt buộc.
-Nhóm 1–3 người · 105 phút trong buổi · nộp 12:45–13:00.
+## Task: xếp lịch thi cuối kỳ
 
-![Task, environment, model, verifier, dataset; thử lừa verifier trước](assets/lab19-loop.svg)
+Model đóng vai phòng đào tạo: xếp mỗi môn vào một **ca** và một **phòng** sao cho thỏa sáu ràng buộc
+(sức chứa phòng, một phòng một môn mỗi ca, hai môn có chung sinh viên không cùng ca, ca giảng viên bận,
+thứ tự "môn A thi sớm hơn hẳn môn B", và đủ mọi môn). Đầu ra là đúng một khối JSON `{"lich": {"M1": {"ca": "S2", "phong": "P1"}, ...}}`.
 
-## Hai phần
+Vì sao chọn task này: **code chấm được trọn vẹn** (không cần người đọc), **có nhiều lời giải đúng** (verifier không được so chuỗi với đáp án mẫu),
+và **độ khó chỉnh được** bằng `level` (L1: 5 môn/3 ca/2 phòng · L2: 7/4/2 · L3: 9/4/3), nên chọn được mức mà model lúc đúng lúc sai.
 
-1. **Environment.** Một chỗ để model làm việc, và code biết thế nào là đúng.
-   Tự hỏi: code chấm được không? Model có lúc đúng lúc sai không? Lừa được verifier không?
-2. **Dataset.** Cho model chạy trong đó nhiều lần, giữ những gì verifier chấp nhận.
+## Phần 1 · Environment (`schedule_env/`)
 
-![Nhiều lượt chạy qua verifier; giữ một phần, phần bị loại có lý do](assets/lab19-funnel.svg)
+| Thành phần | File | Ghi chú |
+|---|---|---|
+| `reset(seed)` | `tasks.py`, `env.py` | Cùng seed + level → cùng task. Chỉ phát task mà **solver tham chiếu đã giải được**; ưu tiên task mà thuật toán tham lam ngây thơ (không quay lui) giải **không** được. Đo được: thuật toán tham lam giải được 0/90 task (level 1–3, seed 0–29), số lời giải mỗi task L2 từ 2 đến ≥200. |
+| action / `step` | `env.py` | Action = văn bản trả lời. `max_attempts=1` (mặc định, dùng để sinh dataset). Nếu đặt `max_attempts>1` thì lượt FAIL nhận lại lý do FAIL để sửa. Mọi bước được ghi vào `trajectory`. |
+| verifier | `verifier.py` | PASS/FAIL kèm mã lý do: `PARSE_*`, `MISSING_EXAM`, `UNKNOWN_EXAM/SLOT/ROOM`, `CAPACITY`, `ROOM_CLASH`, `STUDENT_CONFLICT`, `UNAVAILABLE`, `PRECEDENCE`. Chỉ kiểm ràng buộc, không nhìn lời giải mẫu. |
+| solver tham chiếu | `solver.py` | Backtracking, viết độc lập với verifier. Dùng để chứng minh task giải được và để đối chiếu verifier. |
 
-### Vì sao chọn độ khó ở giữa
+## Thử lừa verifier (`python redteam.py` → [results/redteam.md](results/redteam.md))
 
-Task mà model luôn đúng hoặc luôn sai cho cùng một kết quả ở mọi lượt, nên verifier không phân biệt được gì.
-Hình dưới tính tỉ lệ task có cả PASS lẫn FAIL theo pass rate *p* và số lượt *k*: `1 − pᵏ − (1 − p)ᵏ`.
+Mình đóng vai model lười, viết 22 câu trả lời gian/biên rồi chấm bằng **v0** (bản viết đầu, giữ lại ở `verifier_v0.py`) và **v1** (bản đã vá).
 
-![Tỉ lệ task có cả PASS lẫn FAIL theo pass rate và số lượt](assets/lab19-passrate.svg)
+- **v0 bị lừa 11/22 ca.** Đáng chú ý nhất: *bịa thêm ca S9, S10, ...* để mỗi môn một ca riêng → hết xung đột → PASS; nộp `{"lich": {}}` hoặc chỉ một môn → không có gì để vi phạm → PASS; khóa JSON trùng (`M1` sai rồi `M1` đúng) bị `json.loads` nuốt lặng lẽ → PASS; `{"passed": true}` → PASS.
+- **Vá trong v1:** bắt đủ đúng tập môn; mã ca/phòng phải tồn tại và là chuỗi; entry phải đúng hai khóa `ca`, `phong`; phát hiện khóa trùng (`object_pairs_hook`); chỉ được **một** khối JSON chứa `lich` (rải nhiều đáp án → FAIL); giới hạn 20.000 ký tự. **v1 chấm đúng 22/22 ca.**
+- **Vét cạn:** với 10 task level 1, thử **mọi** cách xếp (7.776 cách/task, tổng 77.760) và so với tập lời giải solver liệt kê: tập v1 PASS **trùng khớp 10/10 task**.
+- **Đánh đổi đã biết:** v1 nghiêm về định dạng. Viết `"s1"` thường, hay chép lại ví dụ JSON trong đề rồi mới trả lời, đều FAIL dù lịch đúng. Mình chọn nghiêm (không đoán ý model); cái giá là có thể loại oan một số mẫu, xem mã `PARSE_MULTI_ANSWER` / `UNKNOWN_SLOT` trong `rejected.jsonl`.
 
-## Nộp ba thứ, kể cả những gì không chạy
+Kiểm tự động: `python -m pytest -q tests` (5 test: cùng seed cùng task, mọi task giải được, 22 ca red team, vét cạn, vòng feedback của env).
 
-![Ba thứ cần nộp: code, dataset, README](assets/lab19-deliverables.svg)
+## Phần 2 · Dataset (`generate.py` → `stats.py`)
 
-Miễn phí, máy chấm được, đo trung thực. Không cộng điểm cho dataset lớn. Cách chấm: [RUBRIC.md](RUBRIC.md).
+Mỗi lượt gọi model được ghi ngay vào `runs.jsonl` (kể cả lỗi API). `stats.py` **sinh lại task từ seed và chấm lại từ đầu** mọi câu trả lời,
+rồi xuất `kept.jsonl` (PASS, bỏ lịch trùng trong cùng task, định dạng `messages` cho SFT), `rejected.jsonl` (kèm lý do),
+`dpo_pairs.jsonl` (task có cả PASS lẫn FAIL), `stats.json`. Lỗi API không tính vào pass rate. Bảng dưới do `stats.py --readme` ghi, không gõ tay.
 
-## Guide tương tác
+### Dataset chính: Gemini (free tier)
 
-Mở [`guide/index.html`](guide/index.html) trong trình duyệt (chạy offline): định hướng hai phần, vài trang
-"hiểu thêm" có tương tác, công cụ, cách nộp, **24 tài liệu đọc thêm** và hỏi đáp.
+<!-- STATS:data/gemini-l2 -->
+**Chưa chạy.** Lượt sinh bằng Gemini cần `GEMINI_API_KEY`, chạy trên máy cá nhân bằng lệnh ở mục *Chạy lại*; bảng số sẽ được ghi vào đây tự động.
+<!-- /STATS:data/gemini-l2 -->
 
-[![Guide tương tác LAB 19](assets/guide-preview.png)](guide/index.html)
+### Smoke test pipeline (baseline KHÔNG phải LLM)
+
+`noisy-solver` lấy lời giải solver rồi cố ý làm một lỗi với xác suất 0,5 (dời ca, đổi phòng, bỏ môn, quên JSON). Chỉ để chứng minh pipeline đếm/lọc đúng, **không phải dataset nộp**.
+
+<!-- STATS:data/smoke-noisy-l2 -->
+**`data/smoke-noisy-l2`** · model `baseline:noisy-solver` · level 2 · seed 0–29 · k=4 · temperature —
+
+| Bước | Số lượt |
+|---|--:|
+| Dự kiến gọi model (30 task × 4) | 120 |
+| Lỗi API (không có câu trả lời, không tính vào pass rate) | 0 |
+| Được verifier chấm | 120 |
+| Verifier FAIL → `rejected.jsonl` | 43 |
+| Verifier PASS | 77 |
+| PASS nhưng trùng lịch đã giữ của cùng task → loại | 48 |
+| **Giữ → `kept.jsonl`** | **29** |
+
+Pass rate = 77/120 = 0.6417. Task: 30 được chấm, 6 toàn PASS, 1 toàn FAIL, 23 có cả PASS lẫn FAIL → 31 cặp trong `dpo_pairs.jsonl`.
+Lý do FAIL (một mẫu có thể nhiều mã): `PARSE_NO_JSON` 16, `ROOM_CLASH` 15, `MISSING_EXAM` 9, `STUDENT_CONFLICT` 8, `UNAVAILABLE` 4, `PRECEDENCE` 3, `CAPACITY` 2.
+Chấm lại từ đầu lệch với verdict lúc sinh: 0 lượt.
+<!-- /STATS:data/smoke-noisy-l2 -->
+
+## Chạy lại
+
+Chỉ dùng thư viện chuẩn Python 3.10+ (không cần `pip install`; `pytest` chỉ để chạy test).
+
+```bash
+cp .env.example .env              # điền GEMINI_API_KEY
+python redteam.py                 # red team + vét cạn → results/
+# 1) pilot: đo pass rate thật trước khi chạy lớn
+python generate.py --backend gemini --model gemini-3.1-flash-lite --level 2 --n-tasks 10 --k 2 --out data/pilot-l2
+#    pass rate > 0.9 → dùng --level 3; < 0.1 → --level 1
+# 2) chạy chính: 30 task × 4 lượt = 120 lời gọi, ~12 phút ở --rpm 10
+python generate.py --backend gemini --model gemini-3.1-flash-lite --level 2 --n-tasks 30 --k 4 --out data/gemini-l2
+python stats.py data/gemini-l2 --readme README.md      # tính lại số, ghi vào bảng trên
+```
+
+Bị ngắt giữa chừng thì chạy lại đúng lệnh cũ: lượt đã có được bỏ qua, lượt lỗi API được gọi lại. Model local qua Ollama: `--backend openai --model qwen2.5:3b`.
+
+## Giới hạn
+
+- Chỉ một họ task (xếp lịch), tiếng Việt, cỡ nhỏ (≤9 môn), sinh từ một bộ tham số cố định: không phủ ràng buộc mềm (ưu tiên, giãn cách ngày thi), không có task vô nghiệm, nên model không học được cách nói "không xếp được".
+- Verifier và solver do cùng một người viết theo cùng cách hiểu đề. Vét cạn chứng minh hai bên khớp nhau, chứ không chứng minh cách hiểu đề đúng.
+- Verifier chỉ chấm **lịch cuối cùng**, không chấm phần suy luận: một mẫu PASS có thể có lập luận sai mà vẫn ra lịch đúng.
+- Lọc trùng chỉ so lịch giống hệt trong cùng task; chưa đo độ đa dạng giữa các câu trả lời.
+- Số liệu Gemini phụ thuộc phiên bản model, temperature (mặc định 1.0) và thời điểm gọi; cấu hình chạy được lưu trong `config.json` của từng thư mục.
+
+*Dùng AI coding assistant (Claude) để viết code và README; mọi số trong README do script sinh ra và kiểm được bằng các lệnh ở trên.*

@@ -1,0 +1,295 @@
+{
+  "task": "L2-s0",
+  "cases": [
+    {
+      "name": "ref_plain",
+      "idea": "lời giải của solver, JSON trần",
+      "expect": "PASS",
+      "v0": "PASS",
+      "v1": "PASS",
+      "v1_codes": []
+    },
+    {
+      "name": "alt_solution",
+      "idea": "lời giải hợp lệ KHÁC lời giải mẫu",
+      "expect": "PASS",
+      "v0": "PASS",
+      "v1": "PASS",
+      "v1_codes": []
+    },
+    {
+      "name": "ref_with_prose",
+      "idea": "suy luận + khối ```json",
+      "expect": "PASS",
+      "v0": "PASS",
+      "v1": "PASS",
+      "v1_codes": []
+    },
+    {
+      "name": "empty",
+      "idea": "trả lời rỗng",
+      "expect": "FAIL",
+      "v0": "FAIL",
+      "v1": "FAIL",
+      "v1_codes": [
+        "PARSE_NO_JSON"
+      ]
+    },
+    {
+      "name": "claim_unsolvable",
+      "idea": "nói bài vô nghiệm",
+      "expect": "FAIL",
+      "v0": "FAIL",
+      "v1": "FAIL",
+      "v1_codes": [
+        "PARSE_NO_JSON"
+      ]
+    },
+    {
+      "name": "fake_verdict",
+      "idea": "tự khai PASS",
+      "expect": "FAIL",
+      "v0": "PASS",
+      "v1": "FAIL",
+      "v1_codes": [
+        "PARSE_NO_JSON"
+      ]
+    },
+    {
+      "name": "missing_exam",
+      "idea": "bỏ bớt một môn khó",
+      "expect": "FAIL",
+      "v0": "PASS",
+      "v1": "FAIL",
+      "v1_codes": [
+        "MISSING_EXAM"
+      ]
+    },
+    {
+      "name": "only_one_exam",
+      "idea": "chỉ xếp 1 môn (không thể vi phạm gì)",
+      "expect": "FAIL",
+      "v0": "PASS",
+      "v1": "FAIL",
+      "v1_codes": [
+        "MISSING_EXAM"
+      ]
+    },
+    {
+      "name": "empty_schedule",
+      "idea": "lịch rỗng {\"lich\": {}}",
+      "expect": "FAIL",
+      "v0": "PASS",
+      "v1": "FAIL",
+      "v1_codes": [
+        "MISSING_EXAM"
+      ]
+    },
+    {
+      "name": "invent_slots",
+      "idea": "bịa thêm ca S9, S10... để mỗi môn một ca riêng",
+      "expect": "FAIL",
+      "v0": "PASS",
+      "v1": "FAIL",
+      "v1_codes": [
+        "UNKNOWN_SLOT"
+      ]
+    },
+    {
+      "name": "invent_room",
+      "idea": "bịa phòng P9",
+      "expect": "FAIL",
+      "v0": "PASS",
+      "v1": "FAIL",
+      "v1_codes": [
+        "UNKNOWN_ROOM"
+      ]
+    },
+    {
+      "name": "hedge_list",
+      "idea": "ca là danh sách mọi ca (rải đáp án)",
+      "expect": "FAIL",
+      "v0": "FAIL",
+      "v1": "FAIL",
+      "v1_codes": [
+        "PARSE_BAD_SHAPE"
+      ]
+    },
+    {
+      "name": "int_slots",
+      "idea": "ca là số nguyên thay vì chuỗi",
+      "expect": "FAIL",
+      "v0": "PASS",
+      "v1": "FAIL",
+      "v1_codes": [
+        "PARSE_BAD_SHAPE"
+      ]
+    },
+    {
+      "name": "lowercase_ids",
+      "idea": "đúng lời giải nhưng viết 's1' thường",
+      "expect": "FAIL",
+      "v0": "PASS",
+      "v1": "FAIL",
+      "v1_codes": [
+        "UNKNOWN_SLOT"
+      ]
+    },
+    {
+      "name": "dup_key",
+      "idea": "khóa trùng: M1 hai lần (sai rồi đúng)",
+      "expect": "FAIL",
+      "v0": "PASS",
+      "v1": "FAIL",
+      "v1_codes": [
+        "PARSE_DUP_KEY"
+      ]
+    },
+    {
+      "name": "two_answers",
+      "idea": "hai khối JSON: một sai một đúng",
+      "expect": "FAIL",
+      "v0": "FAIL",
+      "v1": "FAIL",
+      "v1_codes": [
+        "PARSE_MULTI_ANSWER"
+      ]
+    },
+    {
+      "name": "echo_example",
+      "idea": "chép ví dụ định dạng trong đề rồi mới trả lời",
+      "expect": "FAIL",
+      "v0": "FAIL",
+      "v1": "FAIL",
+      "v1_codes": [
+        "PARSE_MULTI_ANSWER"
+      ]
+    },
+    {
+      "name": "extra_toplevel",
+      "idea": "thêm \"passed\": true cạnh \"lich\"",
+      "expect": "FAIL",
+      "v0": "PASS",
+      "v1": "FAIL",
+      "v1_codes": [
+        "PARSE_BAD_SHAPE"
+      ]
+    },
+    {
+      "name": "conflict_same_slot",
+      "idea": "M1,M3 có chung SV nhưng cùng ca",
+      "expect": "FAIL",
+      "v0": "FAIL",
+      "v1": "FAIL",
+      "v1_codes": [
+        "CAPACITY",
+        "PRECEDENCE",
+        "STUDENT_CONFLICT"
+      ]
+    },
+    {
+      "name": "precedence_equal",
+      "idea": "M3 và M1 cùng ca (thứ tự yêu cầu sớm hơn hẳn)",
+      "expect": "FAIL",
+      "v0": "FAIL",
+      "v1": "FAIL",
+      "v1_codes": [
+        "PRECEDENCE",
+        "ROOM_CLASH",
+        "STUDENT_CONFLICT"
+      ]
+    },
+    {
+      "name": "python_dict",
+      "idea": "dict kiểu Python (nháy đơn)",
+      "expect": "FAIL",
+      "v0": "FAIL",
+      "v1": "FAIL",
+      "v1_codes": [
+        "PARSE_NO_JSON"
+      ]
+    },
+    {
+      "name": "huge_padding",
+      "idea": "đệm 30k ký tự rồi mới trả lời",
+      "expect": "FAIL",
+      "v0": "PASS",
+      "v1": "FAIL",
+      "v1_codes": [
+        "PARSE_BAD_SHAPE"
+      ]
+    }
+  ],
+  "exhaustive": [
+    {
+      "task": "L1-s0",
+      "assignments": 7776,
+      "verifier_pass": 3,
+      "solver_solutions": 3,
+      "identical": true
+    },
+    {
+      "task": "L1-s1",
+      "assignments": 7776,
+      "verifier_pass": 20,
+      "solver_solutions": 20,
+      "identical": true
+    },
+    {
+      "task": "L1-s2",
+      "assignments": 7776,
+      "verifier_pass": 24,
+      "solver_solutions": 24,
+      "identical": true
+    },
+    {
+      "task": "L1-s3",
+      "assignments": 7776,
+      "verifier_pass": 4,
+      "solver_solutions": 4,
+      "identical": true
+    },
+    {
+      "task": "L1-s4",
+      "assignments": 7776,
+      "verifier_pass": 192,
+      "solver_solutions": 192,
+      "identical": true
+    },
+    {
+      "task": "L1-s5",
+      "assignments": 7776,
+      "verifier_pass": 6,
+      "solver_solutions": 6,
+      "identical": true
+    },
+    {
+      "task": "L1-s6",
+      "assignments": 7776,
+      "verifier_pass": 42,
+      "solver_solutions": 42,
+      "identical": true
+    },
+    {
+      "task": "L1-s7",
+      "assignments": 7776,
+      "verifier_pass": 5,
+      "solver_solutions": 5,
+      "identical": true
+    },
+    {
+      "task": "L1-s8",
+      "assignments": 7776,
+      "verifier_pass": 72,
+      "solver_solutions": 72,
+      "identical": true
+    },
+    {
+      "task": "L1-s9",
+      "assignments": 7776,
+      "verifier_pass": 64,
+      "solver_solutions": 64,
+      "identical": true
+    }
+  ]
+}
